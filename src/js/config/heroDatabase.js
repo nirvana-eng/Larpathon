@@ -37,6 +37,8 @@
     // ========================================================================
     {
       id: 'hero_human_brute',
+      image: 'assets/Brute.png',
+      artSource: 'existing',
       name: 'Human Brute',
       faction: 'Humans',
       rarity: 'Common',
@@ -64,6 +66,8 @@
     },
     {
       id: 'hero_human_archer',
+      image: 'assets/Archer.png',
+      artSource: 'existing',
       name: 'Human Archer',
       faction: 'Humans',
       rarity: 'Common',
@@ -91,6 +95,8 @@
     },
     {
       id: 'hero_human_mage',
+      image: 'assets/generated/hero_human_mage.svg',
+      artSource: 'generated',
       name: 'Human Mage',
       faction: 'Humans',
       rarity: 'Common',
@@ -118,6 +124,8 @@
     },
     {
       id: 'hero_sable_mercer',
+      image: 'assets/generated/hero_sable_mercer.svg',
+      artSource: 'generated',
       name: 'Sable Mercer',
       faction: 'Humans',
       rarity: 'Rare',
@@ -149,6 +157,8 @@
     // ========================================================================
     {
       id: 'hero_fire_elemental',
+      image: 'assets/generated/hero_fire_elemental.svg',
+      artSource: 'generated',
       name: 'Fire Elemental',
       faction: 'Elementals',
       rarity: 'Common',
@@ -176,6 +186,8 @@
     },
     {
       id: 'hero_stone_elemental',
+      image: 'assets/generated/hero_stone_elemental.svg',
+      artSource: 'generated',
       name: 'Stone Elemental',
       faction: 'Elementals',
       rarity: 'Common',
@@ -203,6 +215,8 @@
     },
     {
       id: 'hero_zephyra_gale',
+      image: 'assets/generated/hero_zephyra_gale.svg',
+      artSource: 'generated',
       name: 'Zephyra Gale',
       faction: 'Elementals',
       rarity: 'Rare',
@@ -230,6 +244,8 @@
     },
     {
       id: 'hero_glacian_sovereign',
+      image: 'assets/generated/hero_glacian_sovereign.svg',
+      artSource: 'generated',
       name: 'Glacian Sovereign',
       faction: 'Elementals',
       rarity: 'Epic',
@@ -261,6 +277,8 @@
     // ========================================================================
     {
       id: 'hero_cinder_fiend',
+      image: 'assets/generated/hero_cinder_fiend.svg',
+      artSource: 'generated',
       name: 'Cinder Fiend',
       faction: 'Demons',
       rarity: 'Common',
@@ -288,6 +306,8 @@
     },
     {
       id: 'hero_malakor_voss',
+      image: 'assets/generated/hero_malakor_voss.svg',
+      artSource: 'generated',
       name: 'Malakor Voss',
       faction: 'Demons',
       rarity: 'Rare',
@@ -315,6 +335,8 @@
     },
     {
       id: 'hero_vexis_night',
+      image: 'assets/generated/hero_vexis_night.svg',
+      artSource: 'generated',
       name: 'Vexis Night',
       faction: 'Demons',
       rarity: 'Rare',
@@ -342,6 +364,8 @@
     },
     {
       id: 'hero_nyxara_chainbinder',
+      image: 'assets/generated/hero_nyxara_chainbinder.svg',
+      artSource: 'generated',
       name: 'Nyxara, Chainbinder',
       faction: 'Demons',
       rarity: 'Epic',
@@ -373,6 +397,8 @@
     // ========================================================================
     {
       id: 'hero_choir_sentinel',
+      image: 'assets/generated/hero_choir_sentinel.svg',
+      artSource: 'generated',
       name: 'Choir Sentinel',
       faction: 'Angels',
       rarity: 'Common',
@@ -400,6 +426,8 @@
     },
     {
       id: 'hero_aurelia_dawn',
+      image: 'assets/generated/hero_aurelia_dawn.svg',
+      artSource: 'generated',
       name: 'Aurelia Dawn',
       faction: 'Angels',
       rarity: 'Rare',
@@ -427,6 +455,8 @@
     },
     {
       id: 'hero_caelum_solar_warden',
+      image: 'assets/generated/hero_caelum_solar_warden.svg',
+      artSource: 'generated',
       name: 'Caelum, Solar Warden',
       faction: 'Angels',
       rarity: 'Epic',
@@ -454,6 +484,8 @@
     },
     {
       id: 'hero_god_of_heroes',
+      image: 'assets/generated/hero_god_of_heroes.svg',
+      artSource: 'generated',
       name: 'God of Heroes',
       faction: 'Angels',
       rarity: 'Legendary',
@@ -485,6 +517,8 @@
     // ========================================================================
     {
       id: 'hero_tunnel_echo',
+      image: 'assets/generated/hero_tunnel_echo.svg',
+      artSource: 'generated',
       name: 'Tunnel Echo',
       faction: 'Urban Legends',
       rarity: 'Common',
@@ -512,6 +546,8 @@
     },
     {
       id: 'hero_mira_glass',
+      image: 'assets/generated/hero_mira_glass.svg',
+      artSource: 'generated',
       name: 'Mira Glass',
       faction: 'Urban Legends',
       rarity: 'Rare',
@@ -539,6 +575,8 @@
     },
     {
       id: 'hero_vesper_hollow',
+      image: 'assets/generated/hero_vesper_hollow.svg',
+      artSource: 'generated',
       name: 'Vesper Hollow',
       faction: 'Urban Legends',
       rarity: 'Epic',
@@ -566,6 +604,8 @@
     },
     {
       id: 'hero_anomaly',
+      image: 'assets/Anomaly.png',
+      artSource: 'existing',
       name: 'Anomaly',
       faction: 'Urban Legends',
       rarity: 'Legendary',
