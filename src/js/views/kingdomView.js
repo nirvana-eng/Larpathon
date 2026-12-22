@@ -332,14 +332,86 @@
 
     const lowerGrid = el('div', { className: 'kingdom-lower-grid' }, storyCard, portalsSection);
 
+    // First-time 5-step guide (<2 min to first battle)
+    const guideCard = createBezelCard({
+      tone: 'gold',
+      children: [
+        el(
+          'div',
+          { className: 'story-chronicle__header' },
+          el('h2', { className: 'story-chronicle__title', text: 'First-Time Guide (< 2 Min to Battle)' }),
+          el('span', { className: 'status-pill status-pill--gold', text: '5 Steps' })
+        ),
+        el(
+          'p',
+          {
+            className: 'portal-card__desc',
+            text: '1. Kingdom → 2. Focus Reward (try 10s Demo Mode) → 3. Summoning (open pack) → 4. Collection (assign your 3-hero team) → 5. Siege (auto-battle!).'
+          }
+        )
+      ]
+    });
+
+    // Settings / Reset Progress with confirmation dialog
+    const resetDialog = el('dialog', { className: 'oath-dialog' });
+    resetDialog.appendChild(
+      el(
+        'div',
+        { className: 'oath-dialog__inner' },
+        el('h2', { text: 'Reset Progress?' }),
+        el('p', { className: 'portal-card__desc', text: 'This will permanently erase all saved heroes, support cards, gold, packs, and Siege progress.' }),
+        el(
+          'div',
+          { className: 'reveal-toolbar__actions' },
+          createOathButton({
+            label: 'Confirm Reset',
+            variant: 'primary',
+            onClick: () => {
+              if (typeof resetDialog.close === 'function') resetDialog.close();
+              else resetDialog.removeAttribute('open');
+              ns.store.resetState();
+            }
+          }),
+          createOathButton({
+            label: 'Cancel',
+            variant: 'secondary',
+            onClick: () => {
+              if (typeof resetDialog.close === 'function') resetDialog.close();
+              else resetDialog.removeAttribute('open');
+            }
+          })
+        )
+      )
+    );
+
+    const settingsBar = el(
+      'section',
+      { className: 'team-panel', attrs: { 'aria-label': 'Sanctum Settings' } },
+      el('div', { className: 'story-chronicle__header' },
+        el('span', { className: 'portal-card__desc', text: 'Sanctum Settings · Local save active' }),
+        el('button', {
+          className: 'oath-btn oath-btn--secondary',
+          attrs: { type: 'button' },
+          text: 'Reset Progress',
+          onClick: () => {
+            if (typeof resetDialog.showModal === 'function') resetDialog.showModal();
+            else resetDialog.setAttribute('open', '');
+          }
+        })
+      ),
+      resetDialog
+    );
+
     return el(
       'div',
       { className: 'kingdom-layout view-enter' },
       liveSessionBanner,
       heroCard,
+      guideCard,
       statsGrid,
       focusProgressCard,
-      lowerGrid
+      lowerGrid,
+      settingsBar
     );
   }
 

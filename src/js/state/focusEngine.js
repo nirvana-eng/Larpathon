@@ -247,7 +247,7 @@
     }
     // Fail any active (running or paused) session immediately when player switches tabs or minimizes
     if (document.hidden && (session.status === 'running' || session.status === 'paused')) {
-      failSession('Tab switch or minimized window detected — the Focus Ritual was broken.');
+      failSession('Distracted! Session failed — you switched tabs or minimized the window.');
     }
   }
 

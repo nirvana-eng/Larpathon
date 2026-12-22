@@ -170,6 +170,7 @@
       packLabel: getPackLabel(packMeta),
       cardCount,
       createdAt: Date.now(),
+      packTorn: false,
       cards: rolledCards
     };
 
@@ -187,6 +188,15 @@
     }
 
     return { ok: true, session: activeSummonSession };
+  }
+
+  function markPackTorn() {
+    const { store } = ns;
+    const session = store.getState().activeSummonSession;
+    if (!session || session.packTorn) return session;
+    const updated = { ...session, packTorn: true };
+    store.setActiveSummonSession(updated, { silent: true });
+    return updated;
   }
 
   function revealCard(index) {
@@ -211,7 +221,7 @@
     const hasLegendary = unrevealed.some((c) => c.rarity === 'Legendary');
     const hasEpic = unrevealed.some((c) => c.rarity === 'Epic');
     const nextCards = session.cards.map((card) => ({ ...card, revealed: true }));
-    store.setActiveSummonSession({ ...session, cards: nextCards });
+    store.setActiveSummonSession({ ...session, packTorn: true, cards: nextCards });
     return { highestRarity: hasLegendary ? 'Legendary' : hasEpic ? 'Epic' : 'Common' };
   }
 
@@ -226,6 +236,7 @@
     BASE_ODDS,
     getAdjustedOdds,
     openPack,
+    markPackTorn,
     revealCard,
     revealAllCards,
     finishSummonSession

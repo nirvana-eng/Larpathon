@@ -30,7 +30,10 @@
     return `rarity-${String(rarity || 'common').toLowerCase()}`;
   }
 
-  function renderCollectionView(state, { sectionMeta, onNavigate }) {
+  function renderCollectionView(state, { sectionMeta, onNavigate, registerCleanup }) {
+    if (typeof registerCleanup === 'function' && ns.ui.hideAbilityBar) {
+      registerCleanup(() => ns.ui.hideAbilityBar());
+    }
     const { teamEngine, store } = ns;
     const teamSummary = teamEngine.computeTeamSummary(state);
     const ownedHeroCount = Object.keys(state.ownedHeroes || {}).length;
@@ -76,12 +79,13 @@
         mono: true
       }),
       createStatCrest({
-        label: 'Card Packs',
-        value: state.packTokens,
-        hint: 'Ready in Summoning Altar',
-        icon: 'summoning',
+        label: 'Gold',
+        value: state.gold,
+        hint: 'Upgrade heroes & buy supports',
+        icon: 'token',
+        tone: 'gold',
         mono: true
-      })
+      }),
     );
 
     // Native reusable <dialog> container for Card Details and Team Slot Picker
@@ -216,6 +220,7 @@
               el(
                 'div',
                 null,
+                ns.getCardImage(hero, { className: 'picker-item__art' }),
                 el('div', { className: 'summon-card__name', text: hero.name }),
                 el('div', { className: 'summon-card__meta', text: `${hero.rarity} · ${hero.faction} · ${hero.role} · Lv.${owned.level}` })
               ),
@@ -274,6 +279,7 @@
               el(
                 'div',
                 null,
+                ns.getCardImage(card, { className: 'picker-item__art' }),
                 el('div', { className: 'summon-card__name', text: card.name }),
                 el('div', { className: 'summon-card__meta', text: `${card.type} · +${card.statBonus.percent}% ${formatStatLabel(card.statBonus.stat)} · ${owned.copies} owned` })
               ),
@@ -343,21 +349,54 @@
           el('span', { className: 'team-slot__name', text: '+ Add Hero' })
         );
       }
-      return el(
-        'button',
-        {
-          className: `team-slot team-slot--filled ${rarityClass(slot.hero.rarity)}`,
-          attrs: { type: 'button', 'aria-label': `${slot.hero.name} in Attack Slot ${slot.index + 1}, tap to remove` },
-          onClick: () => {
-            uiState.teamAlert = '';
-            teamEngine.removeHeroFromSlot(slot.index);
-          }
-        },
-        el('span', { className: 'team-slot__index', text: `Attack ${slot.index + 1} · Tap to Remove` }),
+      const power = teamEngine.computePowerScore(slot.effectiveStats);
+      const slotEl = el(
+        'article',
+        { className: `team-slot team-slot--filled ${rarityClass(slot.hero.rarity)}` },
+        el('span', { className: 'team-slot__index', text: `Attack ${slot.index + 1}` }),
+        ns.getCardImage({ ...slot.hero, level: slot.heroOwned.level, power }, { className: 'team-slot__art', showCaption: false, showBadges: true }),
         el('span', { className: 'team-slot__name', text: slot.hero.name }),
-        el('span', { className: 'team-slot__meta', text: `${slot.hero.faction} · Lv.${slot.heroOwned.level}` }),
-        el('span', { className: 'team-slot__hint', text: `PWR ${slot.slotPower}${slot.factionBoosted ? ' (+10%)' : ''}` })
+        el('span', { className: 'team-slot__meta', text: `${slot.hero.faction} · Lv.${slot.heroOwned.level} · PWR ${slot.slotPower}${slot.factionBoosted ? ' +10%' : ''}` }),
+        el(
+          'div',
+          { className: 'team-slot__actions' },
+          el('button', {
+            className: 'team-slot__inspect',
+            attrs: { type: 'button', 'aria-label': `Inspect ${slot.hero.name} abilities`, title: 'Inspect abilities' },
+            text: 'i',
+            onClick: () => {
+              const latest = store.getState();
+              const owned = latest.ownedHeroes[slot.hero.id] || slot.heroOwned;
+              ns.ui.showAbilityBar(slot.hero, slotEl, {
+                keySuffix: `slot-${slot.index}`,
+                level: owned.level,
+                stats: teamEngine.computeHeroScaledStats(slot.hero, owned),
+                supportBonus: slot.support
+                  ? {
+                    name: slot.support.name,
+                    percent: slot.effectiveSupportPercent,
+                    stat: formatStatLabel(slot.support.statBonus.stat),
+                    classMatched: slot.classMatched
+                  }
+                  : null,
+                gold: latest.gold,
+                onUpgrade: () => store.upgradeHeroWithGold(slot.hero.id)
+              });
+            }
+          }),
+          el('button', {
+            className: 'team-slot__remove',
+            attrs: { type: 'button', title: 'Tap to remove', 'aria-label': `Remove ${slot.hero.name} from Attack Slot ${slot.index + 1}` },
+            text: 'Remove',
+            onClick: () => {
+              if (ns.ui.hideAbilityBar) ns.ui.hideAbilityBar();
+              uiState.teamAlert = '';
+              teamEngine.removeHeroFromSlot(slot.index);
+            }
+          })
+        )
       );
+      return slotEl;
     });
 
     const supportSlots = teamSummary.slots.map((slot) => {
@@ -373,21 +412,40 @@
           el('span', { className: 'team-slot__name', text: '+ Add Support' })
         );
       }
-      return el(
-        'button',
-        {
-          className: `team-slot team-slot--filled ${rarityClass(slot.support.rarity)}`,
-          attrs: { type: 'button', 'aria-label': `${slot.support.name} in Support Slot ${slot.index + 1}, tap to remove` },
-          onClick: () => {
-            uiState.teamAlert = '';
-            teamEngine.removeSupportFromSlot(slot.index);
-          }
-        },
-        el('span', { className: 'team-slot__index', text: `Support ${slot.index + 1} · Tap to Remove` }),
+      const supSlotEl = el(
+        'article',
+        { className: `team-slot team-slot--filled ${rarityClass(slot.support.rarity)}` },
+        el('span', { className: 'team-slot__index', text: `Support ${slot.index + 1}` }),
+        ns.getCardImage({ ...slot.support, kind: 'support', level: slot.supportOwned ? slot.supportOwned.level : 1 }, { className: 'team-slot__art', showCaption: false, showBadges: true }),
         el('span', { className: 'team-slot__name', text: slot.support.name }),
-        el('span', { className: 'team-slot__meta', text: `${slot.support.type} · +${slot.effectiveSupportPercent}% ${formatStatLabel(slot.support.statBonus.stat)}` }),
-        slot.classMatched ? el('span', { className: 'team-slot__hint', text: '2× Class Match!' }) : null
+        el('span', { className: 'team-slot__meta', text: `${slot.support.type} · +${slot.effectiveSupportPercent}% ${formatStatLabel(slot.support.statBonus.stat)}${slot.classMatched ? ' · 2×' : ''}` }),
+        el(
+          'div',
+          { className: 'team-slot__actions' },
+          el('button', {
+            className: 'team-slot__inspect',
+            attrs: { type: 'button', 'aria-label': `Inspect ${slot.support.name}`, title: 'Inspect support card' },
+            text: 'i',
+            onClick: () => {
+              ns.ui.showAbilityBar(slot.support, supSlotEl, {
+                keySuffix: `sup-slot-${slot.index}`,
+                level: slot.supportOwned ? slot.supportOwned.level : 1
+              });
+            }
+          }),
+          el('button', {
+            className: 'team-slot__remove',
+            attrs: { type: 'button', title: 'Tap to remove', 'aria-label': `Remove ${slot.support.name} from Support Slot ${slot.index + 1}` },
+            text: 'Remove',
+            onClick: () => {
+              if (ns.ui.hideAbilityBar) ns.ui.hideAbilityBar();
+              uiState.teamAlert = '';
+              teamEngine.removeSupportFromSlot(slot.index);
+            }
+          })
+        )
       );
+      return supSlotEl;
     });
 
     const teamBuilderCard = createBezelCard({
@@ -450,6 +508,15 @@
         text: `Support Cards (${ownedSupportCount}/${SUPPORT_CARDS.length})`,
         onClick: () => {
           uiState.tab = 'supports';
+          rerender();
+        }
+      }),
+      el('button', {
+        className: 'collection-tab',
+        attrs: { type: 'button', 'aria-pressed': String(uiState.tab === 'shop') },
+        text: `Shop (${state.gold}g)`,
+        onClick: () => {
+          uiState.tab = 'shop';
           rerender();
         }
       })
@@ -546,24 +613,37 @@
           return;
         }
         const scaled = teamEngine.computeHeroScaledStats(hero, owned);
-        grid.appendChild(
-          el(
-            'button',
-            {
-              className: `roster-card ${rarityClass(hero.rarity)}`,
-              attrs: { type: 'button' },
-              onClick: () => showHeroDetailModal(hero, owned)
-            },
-            el('span', { className: 'card-badge-lvl', text: `Lv.${owned.level}` }),
-            el('span', { className: 'card-badge-new', attrs: { style: 'background: rgb(6 6 11 / 0.8);' }, text: `×${owned.copies}` }),
-            el('h3', { className: 'roster-card__name', text: hero.name }),
-            el('span', { className: 'summon-card__rarity', text: `${hero.rarity} · ${hero.faction}` }),
-            el('span', { className: 'summon-card__meta', text: `${hero.role} · vs ${hero.counterEnemy}` }),
-            el('span', { className: 'roster-card__stats-row', text: `HP ${scaled.maxHp} · ATK ${scaled.attack} · SPD ${scaled.speed}` })
-          )
+        const power = teamEngine.computePowerScore(scaled);
+        const getHeroOpts = () => {
+          const latest = store.getState();
+          const curOwned = latest.ownedHeroes[hero.id] || owned;
+          return {
+            card: hero,
+            options: {
+              level: curOwned.level,
+              stats: teamEngine.computeHeroScaledStats(hero, curOwned),
+              gold: latest.gold,
+              onUpgrade: () => store.upgradeHeroWithGold(hero.id)
+            }
+          };
+        };
+        const cardBtn = el(
+          'button',
+          {
+            className: `roster-card ${rarityClass(hero.rarity)}`,
+            attrs: { type: 'button', 'aria-label': `Inspect ${hero.name}` },
+            onClick: () => {
+              const args = getHeroOpts();
+              ns.ui.showAbilityBar(args.card, cardBtn, args.options);
+            }
+          },
+          ns.getCardImage({ ...hero, level: owned.level, power }, { className: 'roster-card__art' }),
+          el('span', { className: 'card-info-btn', attrs: { 'aria-hidden': 'true' }, text: 'i' })
         );
+        if (ns.ui.bindAbilityHover) ns.ui.bindAbilityHover(cardBtn, getHeroOpts);
+        grid.appendChild(cardBtn);
       });
-    } else {
+    } else if (uiState.tab === 'supports') {
       SUPPORT_CARDS.forEach((card) => {
         const owned = state.ownedSupports[card.id];
         if (!owned) {
@@ -578,22 +658,50 @@
           );
           return;
         }
-        grid.appendChild(
-          el(
-            'button',
-            {
-              className: `roster-card ${rarityClass(card.rarity)}`,
-              attrs: { type: 'button' },
-              onClick: () => showSupportDetailModal(card, owned)
-            },
-            el('span', { className: 'card-badge-lvl', text: `Lv.${owned.level}` }),
-            el('span', { className: 'card-badge-new', attrs: { style: 'background: rgb(6 6 11 / 0.8);' }, text: `×${owned.copies}` }),
-            el('h3', { className: 'roster-card__name', text: card.name }),
-            el('span', { className: 'summon-card__rarity', text: `${card.rarity} · ${card.type}` }),
-            el('span', { className: 'summon-card__meta', text: `+${card.statBonus.percent}% ${formatStatLabel(card.statBonus.stat)}` }),
-            el('span', { className: 'roster-card__stats-row', text: `2× on ${card.matchingRoles.join(', ')}` })
-          )
+        const supBtn = el(
+          'button',
+          {
+            className: `roster-card ${rarityClass(card.rarity)}`,
+            attrs: { type: 'button', 'aria-label': `Inspect ${card.name}` },
+            onClick: () => {
+              ns.ui.showAbilityBar(card, supBtn, { level: owned.level });
+            }
+          },
+          ns.getCardImage({ ...card, level: owned.level }, { className: 'roster-card__art' }),
+          el('span', { className: 'card-info-btn', attrs: { 'aria-hidden': 'true' }, text: 'i' })
         );
+        if (ns.ui.bindAbilityHover) ns.ui.bindAbilityHover(supBtn, { card, options: { level: owned.level } });
+        grid.appendChild(supBtn);
+      });
+    } else if (uiState.tab === 'shop') {
+      SUPPORT_CARDS.forEach((card) => {
+        const price = card.rarity === 'Rare' ? 400 : 150;
+        const canBuy = state.gold >= price;
+        const owned = state.ownedSupports[card.id];
+        const shopCard = el(
+          'article',
+          { className: `shop-card ${rarityClass(card.rarity)}` },
+          ns.getCardImage({ ...card, kind: 'support', level: owned ? owned.level : 1 }, { className: 'shop-card__art' }),
+          el('div', { className: 'shop-card__meta' },
+            el('span', { className: 'summon-card__meta', text: `${card.type} · +${card.statBonus.percent}% ${formatStatLabel(card.statBonus.stat)}` }),
+            el('span', { className: 'summon-card__meta', text: owned ? `Owned: ×${owned.copies} (Lv.${owned.level})` : 'Not yet owned' })
+          ),
+          el('button', {
+            className: 'oath-btn oath-btn--primary shop-card__buy',
+            attrs: { type: 'button', ...(canBuy ? {} : { disabled: 'true' }) },
+            text: `Buy (${price} Gold)`,
+            onClick: () => {
+              const res = store.buySupportWithGold(card.id);
+              if (!res.ok) {
+                uiState.teamAlert = res.message;
+                rerender();
+              } else {
+                uiState.teamAlert = '';
+              }
+            }
+          })
+        );
+        grid.appendChild(shopCard);
       });
     }
 

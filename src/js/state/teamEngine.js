@@ -12,6 +12,10 @@
   const FACTION_BONUS_THRESHOLD = 2;
   const FACTION_BONUS_PERCENT = 10;
 
+  function getMaxBonusMultiplier() {
+    return (ns.siegeBalance && ns.siegeBalance.MAX_TOTAL_BONUS_MULTIPLIER) || 1.6;
+  }
+
   function getLevelMultiplier(level) {
     return 1 + Math.max(0, (Number(level) || 1) - 1) * 0.1;
   }
@@ -103,6 +107,13 @@
         stats.defense = Math.round(stats.defense * fMult);
         stats.speed = Math.round(stats.speed * fMult);
       }
+
+      // Cap total support + level + faction bonus at +60% per hero
+      const capMult = getMaxBonusMultiplier();
+      stats.maxHp = Math.min(stats.maxHp, Math.round(hero.stats.maxHp * capMult));
+      stats.attack = Math.min(stats.attack, Math.round(hero.stats.attack * capMult));
+      stats.defense = Math.min(stats.defense, Math.round(hero.stats.defense * capMult));
+      stats.speed = Math.min(stats.speed, Math.round(hero.stats.speed * capMult));
 
       const slotPower = computePowerScore(stats);
       totalPower += slotPower;

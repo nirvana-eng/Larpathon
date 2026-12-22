@@ -106,10 +106,12 @@
       if (!entry || typeof entry !== 'object') return;
       const copies = toNonNegativeInt(entry.copies, 0);
       if (copies <= 0) return;
+      const bonusLevels = toNonNegativeInt(entry.bonusLevels, 0);
       out[id] = {
         id,
         copies,
-        level: computeCardLevelFromCopies(copies)
+        bonusLevels,
+        level: Math.min(10, computeCardLevelFromCopies(copies) + bonusLevels)
       };
     });
     return out;
@@ -136,6 +138,7 @@
       packLabel: typeof raw.packLabel === 'string' ? raw.packLabel : '10-Card Pack',
       cardCount: toNonNegativeInt(raw.cardCount, raw.cards.length),
       createdAt: toNullableFiniteNum(raw.createdAt) || Date.now(),
+      packTorn: Boolean(raw.packTorn),
       cards: raw.cards.map((card, index) => ({
         index: Number.isInteger(card.index) ? card.index : index,
         kind: card.kind === 'support' ? 'support' : 'hero',
@@ -280,7 +283,7 @@
     const supportSlots = normalizeTeamSlots(raw.supportTeam);
 
     return {
-      version: 4,
+      version: 5,
       level,
       rankTitle: typeof raw.rankTitle === 'string' && raw.rankTitle.trim() ? raw.rankTitle : getRankTitleForLevel(level),
       gold: toNonNegativeInt(raw.gold, defaults.gold),
@@ -293,6 +296,10 @@
       collection: Object.keys(ownedHeroes),
       team: teamSlots,
       supportTeam: supportSlots,
+      siegeProgress: {
+        unlockedStage: Math.min(5, Math.max(1, toNonNegativeInt(raw.siegeProgress?.unlockedStage, 1))),
+        claimedRewards: Array.isArray(raw.siegeProgress?.claimedRewards) ? raw.siegeProgress.claimedRewards.filter((id) => typeof id === 'string').slice(-100) : []
+      },
       activeSummonSession: sanitizeActiveSummon(raw.activeSummonSession),
       completedFocusSessions: toNonNegativeInt(raw.completedFocusSessions, defaults.completedFocusSessions),
       claimedSessionIds: Array.isArray(raw.claimedSessionIds)
@@ -316,7 +323,8 @@
         selectedFocusMinutes: validDurations.has(rawPrefs.selectedFocusMinutes)
           ? rawPrefs.selectedFocusMinutes
           : defaults.preferences.selectedFocusMinutes,
-        selectedFocusMode: rawPrefs.selectedFocusMode === 'demo' ? 'demo' : 'standard'
+        selectedFocusMode: rawPrefs.selectedFocusMode === 'demo' ? 'demo' : 'standard',
+        soundMuted: Boolean(rawPrefs.soundMuted)
       }
     };
   }
@@ -384,6 +392,7 @@
       collection: Object.keys(safeOwnedHeroes),
       team: normalizeTeamSlots(state.team),
       supportTeam: normalizeTeamSlots(state.supportTeam),
+      siegeProgress: { ...state.siegeProgress, claimedRewards: state.siegeProgress.claimedRewards.slice() },
       activeSummonSession: cloneActiveSummon(state.activeSummonSession),
       claimedSessionIds: state.claimedSessionIds.slice(),
       activeFocusSession: cloneSession(state.activeFocusSession),
@@ -428,6 +437,16 @@
   function toggleParticlesPaused() {
     updatePreferences({ particlesPaused: !state.preferences.particlesPaused });
     return state.preferences.particlesPaused;
+  }
+
+  function toggleSoundMuted() {
+    const nextMuted = !state.preferences.soundMuted;
+    state = sanitizeState({
+      ...state,
+      preferences: { ...state.preferences, soundMuted: nextMuted }
+    });
+    saveToStorage(state);
+    return nextMuted;
   }
 
   function setFocusSelection({ mode, minutes }) {
@@ -573,6 +592,73 @@
     notify();
   }
 
+  function awardSiegeVictory(stage, claimId, { silent = false } = {}) {
+    const safeStage = Math.min(5, Math.max(1, Math.round(Number(stage) || 1)));
+    const safeClaimId = String(claimId || 'stage-' + safeStage);
+    if (state.siegeProgress.claimedRewards.includes(safeClaimId)) return false;
+    state = sanitizeState({
+      ...state,
+      gold: state.gold + safeStage * 100,
+      luck: state.luck + 1,
+      siegeProgress: {
+        unlockedStage: Math.min(5, Math.max(state.siegeProgress.unlockedStage, safeStage + 1)),
+        claimedRewards: [...state.siegeProgress.claimedRewards, safeClaimId]
+      }
+    });
+    saveToStorage(state);
+    if (!silent) notify();
+    return true;
+  }
+
+  function upgradeHeroWithGold(heroId) {
+    const existing = state.ownedHeroes[heroId];
+    if (!existing) return { ok: false, message: 'You do not own this hero.' };
+    if (existing.level >= 10) return { ok: false, message: 'Hero is already at max level (10).' };
+    const cost = 100 * existing.level;
+    if (state.gold < cost) return { ok: false, message: `Need ${cost} Gold to upgrade.` };
+
+    const nextBonus = toNonNegativeInt(existing.bonusLevels, 0) + 1;
+    const nextLevel = Math.min(10, computeCardLevelFromCopies(existing.copies) + nextBonus);
+    const nextOwnedHeroes = {
+      ...state.ownedHeroes,
+      [heroId]: { ...existing, bonusLevels: nextBonus, level: nextLevel }
+    };
+
+    state = sanitizeState({
+      ...state,
+      gold: state.gold - cost,
+      ownedHeroes: nextOwnedHeroes
+    });
+    saveToStorage(state);
+    notify();
+    return { ok: true, level: state.ownedHeroes[heroId].level, gold: state.gold };
+  }
+
+  function buySupportWithGold(supportId) {
+    const support = ns.supportDb && ns.supportDb.getSupportById(supportId);
+    if (!support) return { ok: false, message: 'Support card not found.' };
+    const price = support.rarity === 'Rare' ? 400 : 150;
+    if (state.gold < price) return { ok: false, message: `Need ${price} Gold to buy ${support.name}.` };
+
+    const existing = state.ownedSupports[supportId];
+    const nextCopies = existing ? existing.copies + 1 : 1;
+    const nextBonus = existing ? toNonNegativeInt(existing.bonusLevels, 0) : 0;
+    const nextLevel = Math.min(10, computeCardLevelFromCopies(nextCopies) + nextBonus);
+    const nextOwnedSupports = {
+      ...state.ownedSupports,
+      [supportId]: { id: supportId, copies: nextCopies, bonusLevels: nextBonus, level: nextLevel }
+    };
+
+    state = sanitizeState({
+      ...state,
+      gold: state.gold - price,
+      ownedSupports: nextOwnedSupports
+    });
+    saveToStorage(state);
+    notify();
+    return { ok: true, support, gold: state.gold };
+  }
+
   function subscribe(listener) {
     listeners.add(listener);
     return () => listeners.delete(listener);
@@ -592,12 +678,16 @@
     computeCardLevelFromCopies,
     setActiveSection,
     toggleParticlesPaused,
+    toggleSoundMuted,
     setFocusSelection,
     setActiveFocusSession,
     claimFocusReward,
     commitSummonResult,
     setActiveSummonSession,
     setTeamSlots,
+    awardSiegeVictory,
+    upgradeHeroWithGold,
+    buySupportWithGold,
     subscribe,
     resetState
   };

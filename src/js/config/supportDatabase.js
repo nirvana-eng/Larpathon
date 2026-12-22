@@ -12,8 +12,8 @@
     // 2 Staffs (Magical Boosts)
     {
       id: 'sup_ashen_conduit_staff',
-      image: 'assets/generated/sup_ashen_conduit_staff.svg',
-      artSource: 'generated',
+      image: 'assets/sup_ashen_conduit_staff.jpg',
+      artSource: 'existing',
       name: 'Ashen Conduit Staff',
       type: 'Staff',
       rarity: 'Common',
@@ -23,8 +23,8 @@
     },
     {
       id: 'sup_astral_prism_staff',
-      image: 'assets/generated/sup_astral_prism_staff.svg',
-      artSource: 'generated',
+      image: 'assets/sup_astral_prism_staff.jpg',
+      artSource: 'existing',
       name: 'Astral Prism Staff',
       type: 'Staff',
       rarity: 'Rare',
@@ -36,8 +36,8 @@
     // 2 Swords (Physical Boosts)
     {
       id: 'sup_vowkeeper_blade',
-      image: 'assets/generated/sup_vowkeeper_blade.svg',
-      artSource: 'generated',
+      image: 'assets/sup_vowkeeper_blade.jpg',
+      artSource: 'existing',
       name: 'Vowkeeper Blade',
       type: 'Sword',
       rarity: 'Common',
@@ -47,8 +47,8 @@
     },
     {
       id: 'sup_eclipse_fang_sword',
-      image: 'assets/generated/sup_eclipse_fang_sword.svg',
-      artSource: 'generated',
+      image: 'assets/sup_eclipse_fang_sword.jpg',
+      artSource: 'existing',
       name: 'Eclipse Fang Sword',
       type: 'Sword',
       rarity: 'Rare',
@@ -60,8 +60,8 @@
     // 2 Grimoires (Ability Boosts)
     {
       id: 'sup_tome_of_quiet_hours',
-      image: 'assets/generated/sup_tome_of_quiet_hours.svg',
-      artSource: 'generated',
+      image: 'assets/sup_tome_of_quiet_hours.jpg',
+      artSource: 'existing',
       name: 'Tome of Quiet Hours',
       type: 'Grimoire',
       rarity: 'Common',
@@ -71,8 +71,8 @@
     },
     {
       id: 'sup_grimoire_of_sealed_oaths',
-      image: 'assets/generated/sup_grimoire_of_sealed_oaths.svg',
-      artSource: 'generated',
+      image: 'assets/sup_grimoire_of_sealed_oaths.jpg',
+      artSource: 'existing',
       name: 'Grimoire of Sealed Oaths',
       type: 'Grimoire',
       rarity: 'Rare',
