@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Eclipse Oath: Focus Siege — An anime dark fantasy focus card RPG. Your Focus Is Your Greatest Weapon.">
+  <meta name="theme-color" content="#06060b">
+  <title>Kingdom | Eclipse Oath: Focus Siege</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+
+  <link rel="stylesheet" href="./src/css/tokens.css">
+  <link rel="stylesheet" href="./src/css/base.css">
+  <link rel="stylesheet" href="./src/css/layout.css">
+  <link rel="stylesheet" href="./src/css/components.css">
+  <link rel="stylesheet" href="./src/css/sections.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+  <div class="sanctum-backdrop" aria-hidden="true"></div>
+  <canvas id="arcane-particles" class="arcane-particles" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <header id="site-header" class="site-header is-wide">
+      <div class="header-inner">
+        <a href="#kingdom" class="brand-mark" data-nav-section="kingdom" aria-label="Eclipse Oath: Focus Siege — Kingdom">
+          <span id="header-brand-crest" class="brand-mark__emblem" aria-hidden="true"></span>
+          <span class="brand-mark__text">
+            <span class="brand-mark__title">Eclipse Oath</span>
+            <span class="brand-mark__sub">Focus Siege</span>
+          </span>
+        </a>
+
+        <div class="header-controls">
+          <nav class="site-nav" aria-label="Primary">
+            <button
+              id="nav-menu-btn"
+              class="menu-button"
+              type="button"
+              popovertarget="site-menu"
+              popovertargetaction="toggle"
+              aria-controls="site-menu"
+              aria-expanded="false"
+            >
+              <span class="menu-button__icon" id="menu-btn-icon" aria-hidden="true"></span>
+              <span>Menu</span>
+            </button>
+
+            <ul id="site-menu" class="site-menu">
+              <!-- Populated deterministically by navbar.js -->
+            </ul>
+          </nav>
+
+          <button
+            id="motion-toggle"
+            class="motion-toggle"
+            type="button"
+            aria-label="Pause ambient particles"
+            title="Pause ambient particles"
+          >
+            <span id="motion-toggle-icon" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" class="main-stage" tabindex="-1">
+      <!-- Active section view rendered here -->
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span>Eclipse Oath: Focus Siege &middot; Your Focus Is Your Greatest Weapon.</span>
+        <span class="footer-save-pill">
+          <span class="footer-save-dot" aria-hidden="true"></span>
+          <span>Local Sanctum Save Active</span>
+        </span>
+      </div>
+    </footer>
+  </div>
+
+  <div id="sr-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <script defer src="./src/js/config/gameData.js"></script>
+  <script defer src="./src/js/state/playerStore.js"></script>
+  <script defer src="./src/js/components/icons.js"></script>
+  <script defer src="./src/js/components/ui.js"></script>
+  <script defer src="./src/js/components/navbar.js"></script>
+  <script defer src="./src/js/components/particles.js"></script>
+  <script defer src="./src/js/views/kingdomView.js"></script>
+  <script defer src="./src/js/views/focusRewardView.js"></script>
+  <script defer src="./src/js/views/summoningView.js"></script>
+  <script defer src="./src/js/views/collectionView.js"></script>
+  <script defer src="./src/js/views/siegeView.js"></script>
+  <script defer src="./src/js/app.js"></script>
+</body>
+</html>
+

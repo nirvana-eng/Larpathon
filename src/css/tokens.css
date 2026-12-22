@@ -1,0 +1,117 @@
+/* ==========================================================================
+   Eclipse Oath: Focus Siege — Design Tokens
+   Tier 1 (Palette & Scales) -> Tier 2 (Semantic) -> Tier 3 (Component)
+   ========================================================================== */
+
+@layer theme {
+  :root {
+    color-scheme: dark;
+
+    /* Tier 1: Core Dark-Fantasy Palette */
+    --palette-void-950: #06060b;
+    --palette-navy-900: #0b0f1f;
+    --palette-navy-850: #10152b;
+    --palette-purple-900: #17102a;
+    --palette-purple-800: #22173d;
+
+    --palette-crimson-500: #dc263b;
+    --palette-crimson-400: #ef4459;
+    --palette-crimson-300: #ff7a8a;
+    --palette-crimson-950: #320912;
+
+    --palette-emerald-500: #10b981;
+    --palette-emerald-400: #34d399;
+    --palette-emerald-950: #07291f;
+
+    --palette-gold-500: #e8a832;
+    --palette-gold-400: #f6c453;
+    --palette-gold-300: #ffe08a;
+    --palette-gold-950: #2f2006;
+
+    --palette-ink-50: #f8f7fc;
+    --palette-ink-200: #d1cfe2;
+    --palette-ink-400: #a29fb8;
+    --palette-ink-600: #6c6985;
+
+    /* Tier 2: Semantic Tokens */
+    --bg-abyss: var(--palette-void-950);
+    --bg-sanctum: var(--palette-navy-900);
+    --bg-elevated: var(--palette-navy-850);
+    --bg-arcana: var(--palette-purple-900);
+
+    --text-primary: var(--palette-ink-50);
+    --text-secondary: var(--palette-ink-200);
+    --text-muted: var(--palette-ink-400);
+
+    --accent-primary: var(--palette-crimson-500);
+    --accent-primary-bright: var(--palette-crimson-400);
+    --accent-primary-soft: rgb(220 38 59 / 0.16);
+    --accent-secondary: var(--palette-emerald-400);
+    --accent-secondary-soft: rgb(16 185 129 / 0.15);
+    --accent-legendary: var(--palette-gold-400);
+    --accent-legendary-soft: rgb(246 196 83 / 0.16);
+
+    --border-hairline: rgb(248 247 252 / 0.09);
+    --border-strong: rgb(248 247 252 / 0.18);
+    --border-crimson: rgb(239 68 89 / 0.42);
+    --border-gold: rgb(246 196 83 / 0.45);
+    --border-emerald: rgb(52 211 153 / 0.4);
+
+    /* Typography */
+    --font-display: "Cinzel", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    --font-body: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+
+    /* Type Scale */
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: 1.125rem;
+    --text-xl: 1.35rem;
+    --text-2xl: clamp(1.5rem, 2.2vw, 2rem);
+    --text-hero: clamp(2rem, 4vw, 3.35rem);
+
+    /* Spacing & Container */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.25rem;
+    --space-6: 1.5rem;
+    --space-8: 2rem;
+    --space-10: 2.5rem;
+    --space-12: 3rem;
+    --container-max: 78rem;
+    --header-height: 4.5rem;
+
+    /* Radii (Consistent Scale) */
+    --radius-sm: 0.5rem;
+    --radius-md: 0.875rem;
+    --radius-lg: 1.25rem;
+    --radius-bezel-outer: 1.5rem;
+    --radius-bezel-inner: calc(var(--radius-bezel-outer) - 0.375rem);
+    --radius-pill: 9999px;
+
+    /* Elevation & Specular Shadows */
+    --shadow-sanctum: 0 24px 60px -18px rgb(2 2 8 / 0.85);
+    --shadow-bezel-inset: inset 0 1px 0 rgb(255 255 255 / 0.11);
+    --shadow-glow-crimson: 0 0 28px -6px rgb(220 38 59 / 0.45);
+    --shadow-glow-gold: 0 0 28px -6px rgb(246 196 83 / 0.4);
+    --shadow-glow-emerald: 0 0 24px -6px rgb(16 185 129 / 0.38);
+
+    /* Motion */
+    --ease-oath: cubic-bezier(0.22, 1, 0.36, 1);
+    --duration-fast: 180ms;
+    --duration-med: 320ms;
+    --duration-slow: 520ms;
+
+    /* Systemic Z-Layers */
+    --z-backdrop: 0;
+    --z-particles: 1;
+    --z-content: 10;
+    --z-header: 40;
+    --z-popover: 60;
+    --z-skip: 100;
+  }
+}
+
