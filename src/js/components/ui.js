@@ -62,6 +62,61 @@
     return Math.max(0, Math.min(100, Math.round(raw)));
   }
 
+  function formatCountdown(remainingMs) {
+    const totalSeconds = Math.max(0, Math.ceil(remainingMs / 1000));
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+  }
+
+  function formatPackBreakdown(packInventory) {
+    if (!packInventory) return '0 Packs';
+    const groups = new Map();
+
+    if (Array.isArray(packInventory)) {
+      packInventory.forEach((pack) => {
+        if (!pack || typeof pack !== 'object') return;
+        const cards = Math.max(1, Math.round(Number(pack.cards)) || 10);
+        const isDemo = Boolean(pack.isDemo);
+        const guaranteeEpicPlus = !isDemo && Boolean(pack.guaranteeEpicPlus);
+        const guaranteeRarePlus = !isDemo && (guaranteeEpicPlus || Boolean(pack.guaranteeRarePlus));
+        const key = `${cards}|${isDemo ? 'demo' : 'standard'}|${
+          guaranteeEpicPlus ? 'epic' : guaranteeRarePlus ? 'rare' : 'none'
+        }`;
+        const existing = groups.get(key);
+        if (existing) {
+          existing.count += 1;
+        } else {
+          groups.set(key, { count: 1, cards, isDemo, guaranteeRarePlus, guaranteeEpicPlus });
+        }
+      });
+    } else {
+      const legacy = [
+        ['pack10', 10, false],
+        ['pack20', 20, false],
+        ['pack40', 40, false],
+        ['demoPack10', 10, true]
+      ];
+      legacy.forEach(([key, cards, isDemo]) => {
+        const count = Number(packInventory[key]) || 0;
+        if (count > 0) {
+          groups.set(key, { count, cards, isDemo, guaranteeRarePlus: false, guaranteeEpicPlus: false });
+        }
+      });
+    }
+
+    const parts = [];
+    groups.forEach((group) => {
+      if (group.isDemo) {
+        parts.push(`${group.count}\u00d7 ${group.cards}-Card Demo`);
+      } else {
+        const tag = group.guaranteeEpicPlus ? ' Epic+' : group.guaranteeRarePlus ? ' Rare+' : '';
+        parts.push(`${group.count}\u00d7 ${group.cards}-Card${tag}`);
+      }
+    });
+    return parts.length > 0 ? parts.join(' · ') : 'No packs stored yet';
+  }
+
   function createBezelCard({ tone = '', className = '', coreClassName = '', children = [] }) {
     const toneClass = tone ? ` bezel-card--${tone}` : '';
     const outerClass = `bezel-card${toneClass}${className ? ` ${className}` : ''}`;
@@ -194,6 +249,8 @@
     el,
     formatLuck,
     getFocusProgressPercent,
+    formatCountdown,
+    formatPackBreakdown,
     createBezelCard,
     createStatCrest,
     createOathButton,

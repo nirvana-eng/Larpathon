@@ -32,8 +32,8 @@
       { className: 'chamber-telemetry', attrs: { 'aria-label': 'Siege Readiness Telemetry' } },
       createStatCrest({
         label: 'Vanguard Ready',
-        value: `${state.team.length} / ${GAME_META.maxVanguardSize}`,
-        hint: state.team.length === 0 ? 'No heroes assigned' : 'Ready for deployment',
+        value: `${state.team.filter(Boolean).length} / 3`,
+        hint: state.team.filter(Boolean).length === 0 ? 'No heroes assigned' : 'Ready for deployment',
         icon: 'siege',
         tone: 'crimson',
         mono: true

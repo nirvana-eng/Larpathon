@@ -11,14 +11,62 @@
     el,
     formatLuck,
     getFocusProgressPercent,
+    formatCountdown,
+    formatPackBreakdown,
     createBezelCard,
     createStatCrest,
     createOathButton,
     createPortalCard
   } = ns.ui;
 
-  function renderKingdomView(state, { onNavigate }) {
+  function renderKingdomView(state, { onNavigate, registerCleanup }) {
+    const { focusEngine } = ns;
     const focusPercent = getFocusProgressPercent(state.focusProgress);
+    const activeSession = state.activeFocusSession;
+    const isSessionInProgress =
+      activeSession && (activeSession.status === 'running' || activeSession.status === 'paused');
+
+    let liveSessionBanner = null;
+    if (isSessionInProgress) {
+      const countdownSpan = el('span', {
+        className: 'live-session-banner__time',
+        text: formatCountdown(focusEngine.computeRemainingMs(activeSession))
+      });
+
+      const unsub = focusEngine.subscribeTick(({ session, remainingMs }) => {
+        if (session && (session.status === 'running' || session.status === 'paused')) {
+          countdownSpan.textContent = formatCountdown(remainingMs);
+        }
+      });
+      if (typeof registerCleanup === 'function') {
+        registerCleanup(unsub);
+      }
+
+      liveSessionBanner = el(
+        'div',
+        { className: 'live-session-banner' },
+        el(
+          'div',
+          { className: 'live-session-banner__info' },
+          el('span', {
+            className: 'status-pill status-pill--crimson',
+            text: activeSession.status === 'paused' ? 'Focus Paused' : 'Focus Active'
+          }),
+          countdownSpan,
+          el('span', {
+            className: 'portal-card__desc',
+            text: `Reward: ${activeSession.reward.label}`
+          })
+        ),
+        createOathButton({
+          label: 'Return to Timer',
+          variant: 'primary',
+          icon: 'focus',
+          navSection: 'focus-reward',
+          onClick: () => onNavigate('focus-reward')
+        })
+      );
+    }
 
     // 1. Hero Sanctuary Showcase
     const identityCol = el(
@@ -50,14 +98,14 @@
         el('p', {
           className: 'kingdom-hero__summary',
           attrs: { style: 'margin-block-start: 0.75rem;' },
-          text: 'Stand watch over the Obsidian Citadel. Forge real focus sessions into summoning light, assemble your Vanguard, and hold the line against procrastination.'
+          text: 'Stand watch over the Obsidian Citadel. Forge real focus sessions into Card Packs, assemble your Vanguard, and hold the line against procrastination.'
         })
       ),
       el(
         'div',
         { className: 'kingdom-hero__cta-row' },
         createOathButton({
-          label: 'Start Focus',
+          label: isSessionInProgress ? 'View Active Focus' : 'Start Focus',
           variant: 'primary',
           icon: 'focus',
           navSection: 'focus-reward',
@@ -117,7 +165,7 @@
       createStatCrest({
         label: 'Pack Tokens',
         value: state.packTokens,
-        hint: 'Offered at Summoning Altar',
+        hint: formatPackBreakdown(state.packInventory),
         icon: 'token',
         tone: 'gold',
         mono: true
@@ -185,7 +233,7 @@
             progressBar,
             el('p', {
               className: 'focus-progress-card__sub',
-              text: `${state.focusProgress.totalMinutes} total focus minutes recorded. Complete focus rituals to advance your Oath level.`
+              text: `${state.focusProgress.totalMinutes} focus minutes completed${state.focusProgress.totalDemoSeconds > 0 ? ` (+ ${state.focusProgress.totalDemoSeconds}s demo)` : ''}. Complete uninterrupted focus rituals to earn Card Packs.`
             })
           ),
           createOathButton({
@@ -247,7 +295,7 @@
           sectionId: 'focus-reward',
           icon: 'focus',
           title: 'Focus Reward',
-          description: 'Enter the Chamber of Discipline to review focus milestones and ritual rewards.',
+          description: 'Select a focus duration or 10s Demo Mode to earn card packs scaled to your focus time.',
           badge: `${state.completedFocusSessions} Sessions`,
           ctaLabel: 'Open Chamber',
           onNavigate
@@ -256,8 +304,8 @@
           sectionId: 'summoning',
           icon: 'summoning',
           title: 'Summoning',
-          description: 'Visit the Astral Altar where earned Pack Tokens call forth sworn heroes.',
-          badge: `${state.packTokens} Tokens`,
+          description: 'Inspect your stored card packs awaiting opening at the Astral Altar.',
+          badge: `${state.packTokens} ${state.packTokens === 1 ? 'Pack' : 'Packs'}`,
           ctaLabel: 'Visit Altar',
           onNavigate
         }),
@@ -265,8 +313,8 @@
           sectionId: 'collection',
           icon: 'collection',
           title: 'Collection',
-          description: 'Inspect your hero roster, support cards, and four-slot Vanguard formation.',
-          badge: `${state.collection.length} Heroes · ${state.team.length}/${GAME_META.maxVanguardSize} Team`,
+          description: 'Inspect your hero roster, support cards, and three-slot Vanguard formation.',
+          badge: `${state.collection.length}/20 Heroes · ${state.team.filter(Boolean).length}/3 Team`,
           ctaLabel: 'View Vault',
           onNavigate
         }),
@@ -275,7 +323,7 @@
           icon: 'siege',
           title: 'Siege',
           description: 'Survey the story bastions occupied by manifestations of procrastination.',
-          badge: state.team.length === 0 ? 'Vanguard Empty' : `${state.team.length} Ready`,
+          badge: state.team.filter(Boolean).length === 0 ? 'Vanguard Empty' : `${state.team.filter(Boolean).length}/3 Ready`,
           ctaLabel: 'Survey Front',
           onNavigate
         })
@@ -284,10 +332,17 @@
 
     const lowerGrid = el('div', { className: 'kingdom-lower-grid' }, storyCard, portalsSection);
 
-    return el('div', { className: 'kingdom-layout view-enter' }, heroCard, statsGrid, focusProgressCard, lowerGrid);
+    return el(
+      'div',
+      { className: 'kingdom-layout view-enter' },
+      liveSessionBanner,
+      heroCard,
+      statsGrid,
+      focusProgressCard,
+      lowerGrid
+    );
   }
 
   ns.views = ns.views || {};
   ns.views.kingdom = renderKingdomView;
 })(window);
-
